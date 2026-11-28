@@ -1,0 +1,11 @@
+{
+  "_comment": "دي ليستة الشلة. ضيفوا/عدّلوا نفسكم هنا. id لازم يكون فريد وبدون مسافات. pin اختياري (4 أرقام) لو عايزين حماية بسيطة عشان محدش يدخل باسم حد تاني.",
+  "members": [
+    { "id": "ahmed_rami",        "name": "أحمد رامي",        "phone": "+201023653422", "pin": null },
+    { "id": "ahmed_shehata",     "name": "أحمد شحاته",       "phone": "+201016020341", "pin": null },
+    { "id": "ahmed_yehia",       "name": "أحمد يحيي",        "phone": "+201153584660", "pin": null },
+    { "id": "abdelmonem_sherif", "name": "عبدالمنعم شريف",   "phone": "+201050701419", "pin": null },
+    { "id": "wael_waleed",       "name": "وائل وليد",        "phone": "+201011646216", "pin": null },
+    { "id": "mohamed_abdelhady", "name": "محمد عبدالهادي",   "phone": "+201012209815", "pin": null }
+  ]
+}
