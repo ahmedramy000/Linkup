@@ -65,6 +65,7 @@ app.get('/api/contacts', (req, res) => {
   res.json({ members, groupRoom: 'all' });
 });
 
+
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 
@@ -126,6 +127,7 @@ io.on('connection', (socket) => {
   socket.on('send_message', (payload, cb) => {
     if (!currentMemberId) return cb && cb({ ok: false, error: 'سجل دخول الأول' });
     const { room, text, to } = payload || {};
+
     if (!text || !String(text).trim()) return cb && cb({ ok: false, error: 'اكتب رسالة' });
 
     const targetRoom = room === 'all' ? 'all' : dmRoomId(currentMemberId, to);
@@ -134,7 +136,8 @@ io.on('connection', (socket) => {
       id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
       room: targetRoom,
       from: currentMemberId,
-      text: String(text).slice(0, 2000),
+      type: 'text',
+      text: String(text).trim().slice(0, 2000),
       ts: Date.now(),
     };
 
