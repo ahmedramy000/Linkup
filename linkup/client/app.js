@@ -46,6 +46,10 @@
   function showScreen(id) {
     $$('.screen').forEach((s) => s.classList.remove('active'));
     $('#' + id).classList.add('active');
+    // في شاشة الشات نخفي الـ bottom nav عشان مايغطيش على input bar
+    const inChat = id === 'screen-chat';
+    const nav = $('#bottomNav');
+    if (nav) nav.style.display = inChat ? 'none' : '';
   }
 
   function avatarColor(id) {
