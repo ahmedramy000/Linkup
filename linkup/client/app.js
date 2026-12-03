@@ -46,10 +46,12 @@
   function showScreen(id) {
     $$('.screen').forEach((s) => s.classList.remove('active'));
     $('#' + id).classList.add('active');
-    // في شاشة الشات نخفي الـ bottom nav عشان مايغطيش على input bar
+    // في شاشة الشات، النافبار بيبقى دوك مستخبي على اليمين عشان مايغطيش على input bar، وبيطلع بسهم
     const inChat = id === 'screen-chat';
     const nav = $('#bottomNav');
-    if (nav) nav.style.display = inChat ? 'none' : '';
+    const peek = $('#btnNavPeek');
+    if (nav) { nav.classList.toggle('side-dock', inChat); nav.classList.remove('open'); }
+    if (peek) peek.classList.toggle('show', inChat);
   }
 
   function avatarColor(id) {
@@ -380,8 +382,10 @@
         if (which === 'home') { showScreen('screen-home'); renderHome(); }
         else if (which === 'group') { openChat({ id: 'all', room: 'all', name: '👥 الشلة', isGroup: true }); }
         else if (which === 'contacts' || which === 'newmsg') { renderContactsSheetFn && renderContactsSheetFn(); openSheet('contactsSheet'); }
+        $('#bottomNav').classList.remove('open'); // قفل الدوك بعد ما تستخدمه
       };
     });
+    $('#btnNavPeek').onclick = () => $('#bottomNav').classList.toggle('open');
     $('#btnBack').onclick = () => { showScreen('screen-home'); $$('.nav-btn').forEach((b) => b.classList.remove('active')); $('[data-nav="home"]').classList.add('active'); renderHome(); };
     $('#btnSend').onclick = sendCurrentMessage;
     $('#msgInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendCurrentMessage(); });

@@ -173,6 +173,26 @@ body {
 }
 .nav-fab.local-active { background: radial-gradient(circle at 35% 30%, #4ade80, #16a34a 70%); }
 
+/* ---------- النافبار كدوك جانبي (في شاشة الشات بس) ---------- */
+.bottom-nav.side-dock {
+  bottom: auto; top: 50%; left: auto; right: 0; max-width: none; z-index: 27;
+  flex-direction: column; border-radius: 20px 0 0 20px;
+  padding: 12px 8px; gap: 10px;
+  transform: translateY(-50%) translateX(100%);
+  transition: transform .25s ease;
+}
+.bottom-nav.side-dock.open { transform: translateY(-50%) translateX(0); }
+.bottom-nav.side-dock .nav-fab { margin-top: 0; width: 46px; height: 46px; }
+
+.nav-peek {
+  display: none; position: fixed; top: 50%; right: 0; transform: translateY(-50%);
+  width: 24px; height: 54px; border: 1px solid var(--card-border); border-right: none;
+  border-radius: 14px 0 0 14px; background: rgba(30, 8, 56, 0.85); backdrop-filter: blur(10px);
+  color: var(--muted); font-size: 16px; align-items: center; justify-content: center;
+  cursor: pointer; z-index: 26;
+}
+.nav-peek.show { display: flex; }
+
 /* ---------- Settings / nearby sheet ---------- */
 .sheet-overlay {
   position: fixed; inset: 0; background: rgba(10,2,20,0.6); display: none; align-items: flex-end; z-index: 50;
