@@ -144,6 +144,7 @@ io.on('connection', (socket) => {
     const all = loadMessages();
     if (!all[targetRoom]) all[targetRoom] = [];
     all[targetRoom].push(msg);
+    if (all[targetRoom].length > 500) all[targetRoom] = all[targetRoom].slice(-500); // عشان ملف الرسايل مايكبرش بلا حدود ويبطّئ كل إرسال
     saveMessages(all);
 
     if (targetRoom === 'all') {
