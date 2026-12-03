@@ -154,7 +154,36 @@
       $('#loginError').textContent = '';
       showScreen('screen-home');
       renderHome();
+      setupPushNotifications();
     });
+  }
+
+  // ---------------- Push notifications ----------------
+  function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = atob(base64);
+    return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+  }
+
+  async function setupPushNotifications() {
+    // الإشعارات محتاجة https (شغالة أونلاين على Render، مش هتشتغل في وضع اللوكال بالـ IP العادي)
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+    if (Notification.permission === 'denied') return;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+        if (permission !== 'granted') return;
+        const res = await fetch(apiBase() + '/api/vapid-public-key');
+        const { publicKey } = await res.json();
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) });
+      }
+      socket.emit('save_push_subscription', sub.toJSON());
+    } catch (e) {
+      // مش متاحة دلوقتي (زي وضع اللوكال من غير https) — التطبيق يفضل شغال عادي من غيرها
+    }
   }
 
   // ---------------- Home / conversation list ----------------

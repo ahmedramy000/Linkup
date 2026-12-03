@@ -1,4 +1,4 @@
-const CACHE = 'linkup-v5';
+const CACHE = 'linkup-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,34 @@ self.addEventListener('activate', (e) => {
     caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
   );
   self.clients.claim();
+});
+
+// إشعار لحظي لما توصل رسالة، لو التطبيق مش متفتح قدام المستخدم دلوقتي
+self.addEventListener('push', (e) => {
+  let data = {};
+  try { data = e.data ? e.data.json() : {}; } catch (err) { data = {}; }
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      const appFocused = list.some((c) => c.focused);
+      if (appFocused) return; // التطبيق مفتوح قدامه أصلًا، مش محتاج إشعار نظام كمان
+      return self.registration.showNotification(data.title || 'Linkup', {
+        body: data.body || '',
+        icon: './icons/icon-192.png',
+        badge: './icons/icon-192.png',
+        data: data.data || {},
+      });
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      if (list.length) return list[0].focus();
+      return self.clients.openWindow('./');
+    })
+  );
 });
 
 // Network-first للكل (API/سوكيت مستثناة أصلاً)، مع الرجوع للكاش لو الاتصال فصل.
