@@ -1,4 +1,4 @@
-const CACHE = 'linkup-v2';
+const CACHE = 'linkup-v5';
 const ASSETS = [
   './',
   './index.html',
