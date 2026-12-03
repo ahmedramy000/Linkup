@@ -90,8 +90,10 @@
       lastMsg[msg.room] = msg;
       saveLast();
       if (msg.room === currentRoom && $('#screen-chat').classList.contains('active')) {
-        appendBubble(msg);
-        scrollChatBottom();
+        if (!shownMsgIds.has(msg.id)) { // عشان الرسالة اللي إحنا بعتناها ماتتكررش (رد السيرفر + صدى new_message)
+          appendBubble(msg);
+          scrollChatBottom();
+        }
       } else if (msg.from !== (me && me.id)) {
         unread[msg.room] = (unread[msg.room] || 0) + 1;
         saveUnread();
@@ -200,6 +202,7 @@
 
   // ---------------- Chat ----------------
   let currentTarget = null; // { id, name, isGroup }
+  let shownMsgIds = new Set(); // عشان نمنع ظهور نفس الرسالة مرتين (رد السيرفر + صدى new_message)
   function openChat(r) {
     currentTarget = r;
     currentRoom = r.room;
@@ -236,6 +239,7 @@
 
   function renderChatMessages(msgs) {
     $('#chatMessages').innerHTML = '';
+    shownMsgIds = new Set();
     msgs.forEach(appendBubble);
   }
 
@@ -244,10 +248,12 @@
     const sender = members.find((m) => m.id === msg.from);
     const box = $('#chatMessages');
     const row = document.createElement('div');
-    row.className = 'bubble-row' + (mine ? ' me' : '');
+    row.className = 'bubble-row' + (mine ? ' me' : '') + (msg.pending ? ' pending' : '');
     const senderLabel = !mine && currentTarget && currentTarget.isGroup && sender ? `<div class="bubble-sender">${sender.name}</div>` : '';
     row.innerHTML = `<div>${senderLabel}<div class="bubble">${escapeHtml(msg.text)}</div><div class="bubble-meta">${timeLabel(msg.ts)}</div></div>`;
     box.appendChild(row);
+    if (msg.id) shownMsgIds.add(msg.id);
+    return row;
   }
 
   function scrollChatBottom() {
@@ -260,11 +266,20 @@
     const text = input.value.trim();
     if (!text || !currentTarget) return;
     input.value = '';
+
+    // إرسال متفائل: نعرض الرسالة فورًا من غير ما ننتظر رد السيرفر، عشان الإرسال مايحسّش إنه بطيء
+    const tempId = 'temp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    const tempRow = appendBubble({ id: tempId, room: currentTarget.room, from: me.id, text, ts: Date.now(), pending: true });
+    scrollChatBottom();
+
     socket.emit('send_message', { room: currentTarget.room, text, to: currentTarget.isGroup ? null : currentTarget.id }, (res) => {
+      if (tempRow && tempRow.parentNode) tempRow.remove();
       if (res && res.ok) {
-        cacheMessage(res.message);
-        appendBubble(res.message);
-        scrollChatBottom();
+        if (!shownMsgIds.has(res.message.id)) { // ممكن تكون ظهرت بالفعل عن طريق new_message لو رجعت قبل رد السيرفر
+          cacheMessage(res.message);
+          appendBubble(res.message);
+          scrollChatBottom();
+        }
         lastMsg[res.message.room] = res.message;
         saveLast();
         renderHome();
